@@ -638,12 +638,20 @@ void MainWindow::setupInputDock() {
     getTransitsButton->setIcon(QIcon::fromTheme("view-chart"));
     getTransitsButton->setStatusTip("Calculate transits for the selected period");
 
-    // Add buttons to horizontal layout
-    buttonLayout->addWidget(getPredictionButton);
-    buttonLayout->addWidget(getTransitsButton);
+    exportTransitsJsonButton = new QPushButton("Export Transits", predictiveGroup);
+    exportTransitsJsonButton->setToolTip("Export the transit data (as sent to the AI) to a JSON file.\n"
+                                         "Prompts to calculate transits first if not yet done.");
+    connect(exportTransitsJsonButton, &QPushButton::clicked, this, &MainWindow::exportTransitsJson);
 
-    // Add the button layout to the form
+    // Row 1: Calculate Transits | Export Transits
+    buttonLayout->addWidget(getTransitsButton);
+    buttonLayout->addWidget(exportTransitsJsonButton);
     predictiveLayout->addRow(buttonLayout);
+
+    // Row 2: Get AI Prediction
+    QHBoxLayout* predictionRowLayout = new QHBoxLayout();
+    predictionRowLayout->addWidget(getPredictionButton);
+    predictiveLayout->addRow(predictionRowLayout);
 
     // Connect the new button
     connect(getTransitsButton, &QPushButton::clicked, this, &MainWindow::CalculateTransits);

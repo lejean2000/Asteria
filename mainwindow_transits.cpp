@@ -118,6 +118,8 @@ void MainWindow::CalculateTransits() {
 
     if (m_chartDataManager.getLastError().isEmpty()) {
         displayRawTransitData(transitData);
+        attachNatalContext(transitData, birthDate, birthTime, utcOffset, latitude, longitude);
+        m_lastTransitData = transitData;
         QMessageBox::information(this, "Transit Data", "Transit data has been generated successfully.\n"
                                                        "Please Navigate to the 'Raw Transit Data Table' to view the data.\n"
                                                        "You may use 'Tools->Transit Filter' for advanced filtering.");

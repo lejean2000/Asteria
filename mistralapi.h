@@ -61,6 +61,8 @@ private:
 
 public:
     QJsonObject createTransitPrompt(const QJsonObject &transitData);
+    // The exact {"transits": [...], "natal": {...}} payload sent to the AI
+    QJsonObject buildTransitPayload(const QJsonObject &transitData) const;
 
 public slots:
     void interpretTransits(const QJsonObject &transitData);

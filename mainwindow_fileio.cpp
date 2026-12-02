@@ -275,6 +275,7 @@ void MainWindow::loadChart() {
                 }
 
                 m_chartCalculated = true;
+                m_lastTransitData = QJsonObject(); // belongs to the previously loaded chart
                 m_getInterpretationButton->setEnabled(true);
             }
 
@@ -347,6 +348,9 @@ void MainWindow::loadChart() {
                 // discard its composite/Davison-specific data and replace it with an
                 // unrelated calculation, so keep the button disabled while one is loaded.
                 m_calculateButton->setEnabled(false);
+                // Transits use the birth-data fields, which don't describe a relationship chart.
+                getTransitsButton->setEnabled(false);
+                getPredictionButton->setEnabled(false);
 
                 // Set window title based on relationship info
                 if (m_currentRelationshipInfo.contains("displayName")) {
@@ -361,6 +365,10 @@ void MainWindow::loadChart() {
                 // so clearing them here would wipe a just-loaded bi-wheel.
                 m_currentRelationshipInfo = QJsonObject();
                 m_calculateButton->setEnabled(true);
+                // The birth-data fields were just loaded, so transits can be calculated
+                // without recalculating the natal chart first.
+                getTransitsButton->setEnabled(true);
+                getPredictionButton->setEnabled(true);
 
                 // Set default window title for natal chart
                 QString name = first_name->text();

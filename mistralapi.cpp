@@ -360,6 +360,16 @@ QJsonObject MistralAPI::createPrompt(const QJsonObject &chartData) {
     return requestObj;
 }
 
+QJsonObject MistralAPI::buildTransitPayload(const QJsonObject &transitData) const {
+    QJsonObject natalObj;
+    if (transitData.contains("natalPlanets")) natalObj["planets"] = transitData["natalPlanets"];
+    if (transitData.contains("natalAngles"))  natalObj["angles"]  = transitData["natalAngles"];
+    QJsonObject combined;
+    combined["transits"] = buildGroupedTransitJson(transitData["rawTransitData"].toString());
+    combined["natal"]    = natalObj;
+    return combined;
+}
+
 QJsonObject MistralAPI::createTransitPrompt(const QJsonObject &transitData) {
     // System prompt from resource file (Transits.md → Default.md fallback)
     QString systemContent = loadSystemPromptFromResource(AsteriaGlobals::lastGeneratedChartType)
@@ -377,13 +387,7 @@ QJsonObject MistralAPI::createTransitPrompt(const QJsonObject &transitData) {
     systemMessage["content"] = systemContent;
 
     // Build compact combined JSON (major aspects ≤5° grouped by transit, natal context)
-    QJsonArray grouped = buildGroupedTransitJson(transitData["rawTransitData"].toString());
-    QJsonObject natalObj;
-    if (transitData.contains("natalPlanets")) natalObj["planets"] = transitData["natalPlanets"];
-    if (transitData.contains("natalAngles"))  natalObj["angles"]  = transitData["natalAngles"];
-    QJsonObject combined;
-    combined["transits"] = grouped;
-    combined["natal"]    = natalObj;
+    QJsonObject combined = buildTransitPayload(transitData);
     QString compactJson = QString::fromUtf8(QJsonDocument(combined).toJson(QJsonDocument::Compact));
 
     // Compute period string

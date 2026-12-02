@@ -81,6 +81,7 @@ void MainWindow::calculateChart()
         displayChart(m_currentChartData, /*detectAspectPatterns=*/true);
         calculatePresidingGenius();
         m_chartCalculated = true;
+        m_lastTransitData = QJsonObject(); // transits belong to the previous chart
         // Set chart type for interpretation
 
         AsteriaGlobals::lastGeneratedChartType = "Natal Birth";
@@ -212,8 +213,30 @@ void MainWindow::refreshDualWheelDisplay()
 }
 
 
-void MainWindow::updateChartDetailsTables(const QJsonObject &chartData)
+void MainWindow::updateChartDetailsTables(const QJsonObject &rawChartData)
 {
+    // Callers (bi-wheel flows) may pass unfiltered data - hide additional
+    // bodies here when the checkbox is unchecked.
+    QJsonObject chartData = rawChartData;
+    if (!m_additionalBodiesCB->isChecked()) {
+        static const QStringList additionalBodies = {
+            "Ceres", "Pallas", "Juno", "Vesta", "Lilith",
+            "Vertex", "Part of Spirit", "East Point"
+        };
+        QJsonArray fp, fa;
+        for (const QJsonValue &v : rawChartData["planets"].toArray())
+            if (!additionalBodies.contains(v.toObject()["id"].toString()))
+                fp.append(v);
+        for (const QJsonValue &v : rawChartData["aspects"].toArray()) {
+            QJsonObject a = v.toObject();
+            if (!additionalBodies.contains(a["planet1"].toString()) &&
+                !additionalBodies.contains(a["planet2"].toString()))
+                fa.append(v);
+        }
+        chartData["planets"] = fp;
+        chartData["aspects"] = fa;
+    }
+
     // Get table widgets
     QTableWidget *planetsTable = m_chartDetailsWidget->findChild<QTabWidget*>()->findChild<QTableWidget*>("Planets");
     QTableWidget *anglesTable = m_chartDetailsWidget->findChild<QTabWidget*>()->findChild<QTableWidget*>("Angles");

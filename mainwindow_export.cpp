@@ -98,34 +98,8 @@ void MainWindow::getPrediction() {
     if (m_chartDataManager.getLastError().isEmpty()) {
         displayRawTransitData(transitData);
 
-        // Attach the TRUE natal chart as context, computed fresh from the
-        // birth-data fields - never from m_currentChartData, which may hold
-        // a derived chart (return / secondary progression / draconic /
-        // composite / davison / synastry) rather than the natal chart
-        // itself. Transits are always transits to the real natal chart,
-        // regardless of what chart type happens to be on screen.
-        QString houseSystem = m_houseSystemCombo->currentText();
-        QJsonObject natalChartData = m_chartDataManager.calculateChartAsJson(
-            birthDate, birthTime, utcOffset, latitude, longitude, houseSystem);
-
-        if (natalChartData.contains("planets")) {
-            QJsonArray natalPlanets = natalChartData["planets"].toArray();
-            if (!m_additionalBodiesCB->isChecked()) {
-                static const QStringList additionalBodies = {
-                    "Ceres", "Pallas", "Juno", "Vesta", "Lilith",
-                    "Vertex", "Part of Spirit", "East Point"
-                };
-                QJsonArray filtered;
-                for (const QJsonValue &v : natalPlanets) {
-                    if (!additionalBodies.contains(v.toObject()["id"].toString()))
-                        filtered.append(v);
-                }
-                natalPlanets = filtered;
-            }
-            transitData["natalPlanets"] = natalPlanets;
-        }
-        if (natalChartData.contains("angles"))
-            transitData["natalAngles"] = natalChartData["angles"];
+        attachNatalContext(transitData, birthDate, birthTime, utcOffset, latitude, longitude);
+        m_lastTransitData = transitData;
 
         AsteriaGlobals::lastGeneratedChartType = "Transits";
 
@@ -138,6 +112,73 @@ void MainWindow::getPrediction() {
 
     }
 
+}
+
+// Attach the TRUE natal chart as context, computed fresh from the
+// birth-data fields - never from m_currentChartData, which may hold
+// a derived chart (return / secondary progression / draconic /
+// composite / davison / synastry) rather than the natal chart
+// itself. Transits are always transits to the real natal chart,
+// regardless of what chart type happens to be on screen.
+void MainWindow::attachNatalContext(QJsonObject &transitData, const QDate &birthDate, const QTime &birthTime,
+                                    const QString &utcOffset, const QString &latitude, const QString &longitude) {
+    QString houseSystem = m_houseSystemCombo->currentText();
+    QJsonObject natalChartData = m_chartDataManager.calculateChartAsJson(
+        birthDate, birthTime, utcOffset, latitude, longitude, houseSystem);
+
+    if (natalChartData.contains("planets")) {
+        QJsonArray natalPlanets = natalChartData["planets"].toArray();
+        if (!m_additionalBodiesCB->isChecked()) {
+            static const QStringList additionalBodies = {
+                "Ceres", "Pallas", "Juno", "Vesta", "Lilith",
+                "Vertex", "Part of Spirit", "East Point"
+            };
+            QJsonArray filtered;
+            for (const QJsonValue &v : natalPlanets) {
+                if (!additionalBodies.contains(v.toObject()["id"].toString()))
+                    filtered.append(v);
+            }
+            natalPlanets = filtered;
+        }
+        transitData["natalPlanets"] = natalPlanets;
+    }
+    if (natalChartData.contains("angles"))
+        transitData["natalAngles"] = natalChartData["angles"];
+}
+
+void MainWindow::exportTransitsJson() {
+    if (m_lastTransitData.isEmpty()) {
+        auto answer = QMessageBox::question(this, "Transits Not Calculated",
+            "Transit data has not been calculated yet.\n\nCalculate transits for the selected period now?",
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+        if (answer != QMessageBox::Yes)
+            return;
+        CalculateTransits();
+        if (m_lastTransitData.isEmpty())
+            return; // calculation failed or was rejected; user already informed
+    }
+
+    QJsonObject payload = m_mistralApi.buildTransitPayload(m_lastTransitData);
+    payload["transitStartDate"] = m_lastTransitData["transitStartDate"];
+    payload["numberOfDays"]     = m_lastTransitData["numberOfDays"];
+
+    QString defaultName = QDir(AsteriaGlobals::appDir).filePath(
+        QString("transits_%1.json").arg(m_lastTransitData["transitStartDate"].toString()));
+    QString fileName = QFileDialog::getSaveFileName(this, "Export Transit Data as JSON",
+                                                    defaultName, "JSON Files (*.json)");
+    if (fileName.isEmpty())
+        return;
+    if (!fileName.endsWith(".json", Qt::CaseInsensitive))
+        fileName += ".json";
+
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        QMessageBox::warning(this, "Export Failed", "Could not write to " + fileName);
+        return;
+    }
+    file.write(QJsonDocument(payload).toJson(QJsonDocument::Indented));
+    file.close();
+    statusBar()->showMessage("Transit data exported to " + fileName, 5000);
 }
 
 void MainWindow::displayTransitInterpretation(const QString &interpretation) {

@@ -188,6 +188,11 @@ private:
     QProgressBar *m_aiWaitProgressBar; // Indeterminate; shown while waiting on an AI reply (interpretation or prediction)
     QTableWidget *rawTransitTable;
     void displayRawTransitData(const QJsonObject &transitData);
+    QJsonObject m_lastTransitData; // last calculated transits + natal context; empty until calculated
+    void attachNatalContext(QJsonObject &transitData, const QDate &birthDate, const QTime &birthTime,
+                            const QString &utcOffset, const QString &latitude, const QString &longitude);
+    QPushButton *exportTransitsJsonButton;
+    void exportTransitsJson();
     // Aspect pattern detection (natal charts only)
     QTableWidget *aspectPatternsTable;
     AspectPatternResults m_currentAspectPatterns; // valid only when the natal chart is displayed
