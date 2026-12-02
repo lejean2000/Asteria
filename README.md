@@ -14,6 +14,7 @@ This is a fork of the [Asteria](https://github.com/alamahant/Asteria) project by
 - Automatic **aspect pattern detection** for natal charts (T-Squares, Grand Crosses, Grand Trines, Kites, Yods, Thor's Hammers, clusters, easy oppositions), shown in its own tab and fed to the AI so readings never invent or miss a configuration
 - A **Presiding Genius** panel for natal charts: the planet of the nativity's daemon after Agrippa's *Three Books of Occult Philosophy*, found by several traditional methods with a consensus, plus Agrippa's Hebrew-letter names. The ruling planet is fed to the AI
 - A longer, in-depth **natal chart AI reading** — a flowing, jargon-light essay with themed sections and a closing guiding metaphor — and **improved transit interpretations** — transits are always calculated against your true natal chart, no matter what chart type is currently on screen
+- **Draconic transits** (experimental): with a draconic chart on screen, transits are calculated draconic-to-draconic — transiting and natal planets are both measured from the True North Node — clearly labelled in the UI and exports, with a dedicated AI prompt
 - Every AI reading is saved as a structured entry (chart, transit, or info) with timestamp, model name, and transit period, and is **backward compatible** with old save files
 - **Collapsible headers** in the interpretation window so multiple readings stay organized, plus a **Copy HTML** option for pasting formatted readings straight into Word or other rich-text apps
 - An indeterminate **"Waiting for AI reply..."** progress indicator while a chart or transit interpretation is in flight
@@ -35,6 +36,7 @@ This is a fork of the [Asteria](https://github.com/alamahant/Asteria) project by
 - **AI-Powered Interpretations**: Receive personalized chart readings using advanced AI technology
   - Long-form natal readings based on a structured prompt, written as an integrated, psychologically minded essay rather than a list of aspects, and informed by the detected aspect patterns
   - Enhanced transit interpretations with period-aware context, always grounded in your true natal chart
+  - Draconic transits (draconic-to-draconic) when a draconic chart is displayed; exported transit JSON carries a top-level `description` and `transitFrame` field stating which frame the data is in
   - Interpretations stored as typed, timestamped entries with collapsible headers
   - **Copy HTML** from any interpretation card's context menu for formatted paste into Word and other rich-text editors
 - **Modern UI**: Clean, user-friendly interface suitable for both beginners and experienced astrologers
