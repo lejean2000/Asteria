@@ -226,4 +226,4 @@ The draconic chart itself is a pure rigid-rotation transform, computed in `Chart
 
 ## Version
 
-App name: `Asteria L`. Current version: `0.11` (set in `main.cpp` via `QCoreApplication::setApplicationVersion`).
+App name: `Asteria L`. Current version: `0.12` (set in `main.cpp` via `QCoreApplication::setApplicationVersion`).

@@ -1083,6 +1083,14 @@ void MainWindow::showChangelog(){
 
 <h1>Changelog</h1>
 
+<h2>Version 0.12 (2026-12-02)</h2>
+<ul>
+  <li><b>Draconic transits</b> (experimental): with a draconic chart on screen, transits are calculated draconic-to-draconic, with both sides measured from the True North Node. Clearly labelled, with a dedicated AI prompt</li>
+  <li><b>Presiding Genius</b> panel for natal charts: the planet of the daemon after Agrippa, with the Hebrew-letter names</li>
+  <li>Exported transit JSON now has a top-level <code>description</code> and <code>transitFrame</code> field</li>
+  <li><b>Fixes:</b> additional bodies hidden in bi-wheel details tables when the option is off; removed the redundant info card after Draconic, Secondary Progression and Synastry calculations</li>
+</ul>
+
 <h2>Version 0.11 (2026-09-23)</h2>
 <ul>
   <li><b>Aspect pattern detection</b> for natal charts (T-Square, Grand Cross, Grand Trine, Kite, Yod, Thor's Hammer, clusters, easy oppositions) in a new Aspect Patterns tab</li>

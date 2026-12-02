@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
 
     QCoreApplication::setApplicationName("Asteria L");
     QDir().mkpath(AsteriaGlobals::appDir);
-    QCoreApplication::setApplicationVersion("0.11");
+    QCoreApplication::setApplicationVersion("0.12");
 
 
     MainWindow w;

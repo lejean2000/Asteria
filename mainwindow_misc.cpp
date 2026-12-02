@@ -55,6 +55,17 @@ void MainWindow::showNewFeaturesDialog() {
         // Set the new features content
         QString featuresText = R"(
 
+<h1 style="color:#27ae60;">What's New in Asteria L Version 0.12</h1>
+<p><i>December 2, 2026</i></p>
+
+<ul>
+<li><b>Draconic transits</b> (experimental): with a draconic chart on screen, transits are calculated draconic-to-draconic, with both sides measured from the True North Node. Clearly labelled, with a dedicated AI prompt</li>
+<li><b>Presiding Genius</b> panel for natal charts: the planet of the daemon after Agrippa, with the Hebrew-letter names</li>
+<li>Exported transit JSON now has a top-level <code>description</code> and <code>transitFrame</code> field</li>
+<li>Additional bodies are no longer shown in the details tables of bi-wheel charts when the option is off</li>
+<li>Removed the redundant info card added after calculating Draconic, Secondary Progression and Synastry charts</li>
+</ul>
+
 <h1 style="color:#27ae60;">What's New in Asteria L Version 0.11</h1>
 <p><i>September 23, 2026</i></p>
 
