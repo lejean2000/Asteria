@@ -862,11 +862,30 @@ QString ChartCalculator::calculateTransits(const QDate &birthDate,
                                            const QString &latitude,
                                            const QString &longitude,
                                            const QDate &transitStartDate,
-                                           int numberOfDays) {
+                                           int numberOfDays,
+                                           bool draconic) {
     if (!m_isInitialized) {
         m_lastError = "Swiss Ephemeris not initialized";
         return QString();
     }
+
+    // Draconic frame: longitudes are measured from the (true) North Node
+    // instead of 0° Aries. Natal positions use the natal node; each
+    // transit day uses that day's transiting node.
+    auto nodeLongitudeOf = [](const QVector<PlanetData> &planets, double &out) -> bool {
+        for (const PlanetData &p : planets) {
+            if (p.id == Planet::NorthNode) {
+                out = p.longitude;
+                return true;
+            }
+        }
+        return false;
+    };
+    auto rotateBy = [](double longitude, double offset) -> double {
+        double r = fmod(longitude - offset, 360.0);
+        if (r < 0) r += 360.0;
+        return r;
+    };
 
 
     // Use the complete natal planet list from birthChart
@@ -884,6 +903,16 @@ QString ChartCalculator::calculateTransits(const QDate &birthDate,
     }
     //addSyzygyAndParsFortuna(natalPlanets, birthJd, natalHouses, natalAngles);
     //calculateAdditionalBodies(natalPlanets, birthJd, natalHouses);
+
+    if (draconic) {
+        double natalNode = 0.0;
+        if (!nodeLongitudeOf(natalPlanets, natalNode)) {
+            m_lastError = "Natal North Node not available for draconic transits";
+            return QString();
+        }
+        for (PlanetData &p : natalPlanets)
+            p.longitude = rotateBy(p.longitude, natalNode);
+    }
 
     QDateTime transitStartDateTime(transitStartDate, QTime(0, 0));
     double transitStartJd = dateTimeToJulianDay(transitStartDateTime, "+0:00");
@@ -947,10 +976,25 @@ QString ChartCalculator::calculateTransits(const QDate &birthDate,
             calculateAdditionalBodies(transitPlanets, transitJd, transitHouses);
         }
 
+        if (draconic) {
+            double transitNode = 0.0;
+            if (!nodeLongitudeOf(transitPlanets, transitNode)) {
+                m_lastError = "Transiting North Node not available for draconic transits";
+                return QString();
+            }
+            for (PlanetData &p : transitPlanets)
+                p.longitude = rotateBy(p.longitude, transitNode);
+        }
 
         QStringList dayAspects;
         for (const PlanetData &transitPlanet : transitPlanets) {
             if (excludedTransitingObjects.contains(transitPlanet.id)) {
+                continue;
+            }
+            // In the draconic frame the transiting nodes are fixed at
+            // 0° Aries / 0° Libra by definition - no information.
+            if (draconic && (transitPlanet.id == Planet::NorthNode ||
+                             transitPlanet.id == Planet::SouthNode)) {
                 continue;
             }
             for (const PlanetData &natalPlanet : natalPlanets) {

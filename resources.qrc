@@ -9,6 +9,7 @@
 		<file>resources/Natal_Birth.md</file>
         <file>resources/Default.md</file>
         <file>resources/Transits.md</file>
+        <file>resources/Draconic_Transits.md</file>
         <file>icons/asteria-icon-512.png</file>
         <file>map.qml</file>
     </qresource>

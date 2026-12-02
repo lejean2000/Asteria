@@ -102,8 +102,11 @@ void MainWindow::CalculateTransits() {
     }
 
 
+    const bool draconic = draconicTransitsActive();
+
     // Update status
-    statusBar()->showMessage(QString("Calculating transits for %1 to %2...")
+    statusBar()->showMessage(QString("Calculating %1transits for %2 to %3...")
+                             .arg(draconic ? "DRACONIC " : "")
                              .arg(fromDate.toString("yyyy-MM-dd"))
                              .arg(toDate.toString("yyyy-MM-dd")));
 
@@ -111,18 +114,24 @@ void MainWindow::CalculateTransits() {
     this->setEnabled(false); // Disable all widgets in the main window
 
     QJsonObject transitData = m_chartDataManager.calculateTransitsAsJson(
-                birthDate, birthTime, utcOffset, latitude, longitude, fromDate, transitDays);
+                birthDate, birthTime, utcOffset, latitude, longitude, fromDate, transitDays, draconic);
 
     this->setEnabled(true); // Enable all widgets in the main window
 
 
     if (m_chartDataManager.getLastError().isEmpty()) {
         displayRawTransitData(transitData);
-        attachNatalContext(transitData, birthDate, birthTime, utcOffset, latitude, longitude);
+        attachNatalContext(transitData, birthDate, birthTime, utcOffset, latitude, longitude, draconic);
         m_lastTransitData = transitData;
-        QMessageBox::information(this, "Transit Data", "Transit data has been generated successfully.\n"
-                                                       "Please Navigate to the 'Raw Transit Data Table' to view the data.\n"
-                                                       "You may use 'Tools->Transit Filter' for advanced filtering.");
+        QString frameNote = draconic
+            ? "\n\nThese are DRACONIC transits (draconic-to-draconic): transiting planets and natal planets "
+              "are both measured from their True North Node, not from 0° Aries. They are not ordinary "
+              "transits and their exact dates differ.\n"
+            : "";
+        QMessageBox::information(this, draconic ? "Draconic Transit Data" : "Transit Data",
+                                 "Transit data has been generated successfully." + frameNote +
+                                 "\nPlease Navigate to the 'Raw Transit Data Table' to view the data.\n"
+                                 "You may use 'Tools->Transit Filter' for advanced filtering.");
 
 
     } else {

@@ -190,7 +190,11 @@ private:
     void displayRawTransitData(const QJsonObject &transitData);
     QJsonObject m_lastTransitData; // last calculated transits + natal context; empty until calculated
     void attachNatalContext(QJsonObject &transitData, const QDate &birthDate, const QTime &birthTime,
-                            const QString &utcOffset, const QString &latitude, const QString &longitude);
+                            const QString &utcOffset, const QString &latitude, const QString &longitude,
+                            bool draconic = false);
+    // True when the chart on screen is a draconic bi-wheel: transits are
+    // then calculated in the draconic frame (see ChartCalculator::calculateTransits).
+    bool draconicTransitsActive() const;
     QPushButton *exportTransitsJsonButton;
     void exportTransitsJson();
     // Aspect pattern detection (natal charts only)

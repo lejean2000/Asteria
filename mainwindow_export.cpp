@@ -87,21 +87,26 @@ void MainWindow::getPrediction() {
     getPredictionButton->setEnabled(false);
 
     // Update status
-    statusBar()->showMessage(QString("Calculating transits for %1 to %2...")
+    statusBar()->showMessage(QString("Calculating %1transits for %2 to %3...")
+                             .arg(draconicTransitsActive() ? "DRACONIC " : "")
                              .arg(fromDate.toString("yyyy-MM-dd"))
                              .arg(toDate.toString("yyyy-MM-dd")));
 
     // Calculate transits
+    const bool draconic = draconicTransitsActive();
     QJsonObject transitData = m_chartDataManager.calculateTransitsAsJson(
-                birthDate, birthTime, utcOffset, latitude, longitude, fromDate, transitDays);
+                birthDate, birthTime, utcOffset, latitude, longitude, fromDate, transitDays, draconic);
 
     if (m_chartDataManager.getLastError().isEmpty()) {
         displayRawTransitData(transitData);
 
-        attachNatalContext(transitData, birthDate, birthTime, utcOffset, latitude, longitude);
+        attachNatalContext(transitData, birthDate, birthTime, utcOffset, latitude, longitude, draconic);
         m_lastTransitData = transitData;
 
-        AsteriaGlobals::lastGeneratedChartType = "Transits";
+        // A draconic reading keeps the "Draconic" chart type so the chart on
+        // screen stays a draconic chart; its prompt is chosen from transitFrame.
+        if (!draconic)
+            AsteriaGlobals::lastGeneratedChartType = "Transits";
 
         // Send to API for interpretation
         m_aiWaitProgressBar->show();
@@ -121,10 +126,21 @@ void MainWindow::getPrediction() {
 // itself. Transits are always transits to the real natal chart,
 // regardless of what chart type happens to be on screen.
 void MainWindow::attachNatalContext(QJsonObject &transitData, const QDate &birthDate, const QTime &birthTime,
-                                    const QString &utcOffset, const QString &latitude, const QString &longitude) {
+                                    const QString &utcOffset, const QString &latitude, const QString &longitude,
+                                    bool draconic) {
     QString houseSystem = m_houseSystemCombo->currentText();
-    QJsonObject natalChartData = m_chartDataManager.calculateChartAsJson(
-        birthDate, birthTime, utcOffset, latitude, longitude, houseSystem);
+    QJsonObject natalChartData;
+    if (draconic) {
+        // Natal chart rotated so the natal North Node is at 0° Aries - the
+        // same frame the draconic transits are measured in.
+        ChartData natal = m_chartDataManager.calculateChart(
+            birthDate, birthTime, utcOffset, latitude, longitude, houseSystem);
+        natalChartData = m_chartDataManager.chartDataToJson(
+            m_chartDataManager.calculateDraconicChart(natal));
+    } else {
+        natalChartData = m_chartDataManager.calculateChartAsJson(
+            birthDate, birthTime, utcOffset, latitude, longitude, houseSystem);
+    }
 
     if (natalChartData.contains("planets")) {
         QJsonArray natalPlanets = natalChartData["planets"].toArray();
@@ -239,9 +255,26 @@ void MainWindow::populateInfoOverlay() {
     m_housesystemLabel->setText(m_houseSystemCombo->currentText());
 }
 
+bool MainWindow::draconicTransitsActive() const
+{
+    return m_chartCalculated && AsteriaGlobals::lastGeneratedChartType == "Draconic";
+}
+
 void MainWindow::displayRawTransitData(const QJsonObject &transitData) {
     QString rawData = transitData["rawTransitData"].toString();
     rawTransitTable->setRowCount(0);
+
+    // Label the table so the frame is unmistakable
+    const bool draconic = transitData["transitFrame"].toString() == "draconic";
+    rawTransitTable->setHorizontalHeaderLabels(
+        draconic ? QStringList{"Date", "Draconic Transit Planet", "Aspect", "Draconic Natal Planet (Orb)"}
+                 : QStringList{"Date", "Transit Planet", "Aspect", "Natal Planet (Orb)"});
+    if (QTabWidget *tabs = qobject_cast<QTabWidget*>(rawTransitTable->parentWidget()
+                                                     ? rawTransitTable->parentWidget()->parentWidget() : nullptr)) {
+        int idx = tabs->indexOf(rawTransitTable);
+        if (idx >= 0)
+            tabs->setTabText(idx, draconic ? "Raw Transit Data (Draconic)" : "Raw Transit Data");
+    }
 
     QStringList lines = rawData.split('\n', Qt::SkipEmptyParts);
     bool inTransitsSection = false;

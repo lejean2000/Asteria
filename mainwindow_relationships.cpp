@@ -899,13 +899,6 @@ void MainWindow::createSynastryChart()
 
     statusBar()->showMessage("Synastry chart calculated successfully", 3000);
 
-    QString infoText = QString(
-        "Synastry Chart (Bi-Wheel)\n"
-        "%1 (inner wheel) & %2 (outer wheel)\n\n")
-        .arg(displayName1)
-        .arg(displayName2);
-    appendInterpretationEntry("chart_info", "Synastry", infoText);
-
     // Save the synastry chart
     QJsonObject synastrySaveData;
     synastrySaveData["chartData"] = m_currentChartData;

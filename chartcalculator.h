@@ -93,7 +93,8 @@ public:
                               const QString &latitude,
                               const QString &longitude,
                               const QDate &transitStartDate,
-                              int numberOfDays);
+                              int numberOfDays,
+                              bool draconic = false);
 
     // New methods using Swiss Ephemeris
 

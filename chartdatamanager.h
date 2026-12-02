@@ -82,7 +82,8 @@ public:
                               const QString &latitude,
                               const QString &longitude,
                               const QDate &transitStartDate,
-                              int numberOfDays);
+                              int numberOfDays,
+                              bool draconic = false);
 
     QJsonObject calculateTransitsAsJson(const QDate &birthDate,
                                         const QTime &birthTime,
@@ -90,7 +91,8 @@ public:
                                         const QString &latitude,
                                         const QString &longitude,
                                         const QDate &transitStartDate,
-                                        int numberOfDays);
+                                        int numberOfDays,
+                                        bool draconic = false);
 
     QJsonArray calculateEclipsesAsJson(
         const QDate &fromDate,

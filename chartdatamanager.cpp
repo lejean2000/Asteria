@@ -213,14 +213,16 @@ QString ChartDataManager::calculateTransits(const QDate &birthDate,
                                             const QString &latitude,
                                             const QString &longitude,
                                             const QDate &transitStartDate,
-                                            int numberOfDays) {
+                                            int numberOfDays,
+                                            bool draconic) {
     // Clear any previous error
     m_lastError.clear();
 
     // Calculate the transits
     QString output = m_calculator->calculateTransits(birthDate, birthTime, utcOffset,
                                                      latitude, longitude,
-                                                     transitStartDate, numberOfDays);
+                                                     transitStartDate, numberOfDays,
+                                                     draconic);
 
     // Check for errors
     if (!m_calculator->getLastError().isEmpty()) {
@@ -236,11 +238,12 @@ QJsonObject ChartDataManager::calculateTransitsAsJson(const QDate &birthDate,
                                                       const QString &latitude,
                                                       const QString &longitude,
                                                       const QDate &transitStartDate,
-                                                      int numberOfDays) {
+                                                      int numberOfDays,
+                                                      bool draconic) {
     // Calculate the transits
     QString output = calculateTransits(birthDate, birthTime, utcOffset,
                                        latitude, longitude,
-                                       transitStartDate, numberOfDays);
+                                       transitStartDate, numberOfDays, draconic);
 
     // Debug the raw output
 
@@ -258,6 +261,7 @@ QJsonObject ChartDataManager::calculateTransitsAsJson(const QDate &birthDate,
     json["transitStartDate"] = transitStartDate.toString("yyyy-MM-dd");
     json["numberOfDays"] = QString::number(numberOfDays);
     json["rawTransitData"] = output;
+    json["transitFrame"] = draconic ? "draconic" : "tropical";
 
     // Debug the JSON object
 

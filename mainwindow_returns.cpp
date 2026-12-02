@@ -1553,15 +1553,6 @@ void MainWindow::doSecondaryProgressionCalculation(int progressionYear)
     getTransitsButton->setEnabled(true);
 
     statusBar()->showMessage("Secondary progression bi-wheel calculated successfully", 3000);
-
-    QString infoText = QString(
-        "Secondary Progression Chart (Bi-Wheel)\n"
-        "Natal: %1\n"
-        "Progressed Date: %2  (Year %3)\n\n")
-        .arg(birthDate.toString("yyyy/MM/dd"))
-        .arg(progressedDate.toString("yyyy/MM/dd"))
-        .arg(progressionYear);
-    appendInterpretationEntry("chart_info", "Secondary Progression", infoText);
 }
 
 // Draconic chart: a bi-wheel comparing the natal chart to a rigid rotation
@@ -1635,20 +1626,4 @@ void MainWindow::calculateDraconicChart()
     getTransitsButton->setEnabled(true);
 
     statusBar()->showMessage("Draconic bi-wheel calculated successfully", 3000);
-
-    QString natalNodeSign;
-    for (const PlanetData &p : natalRaw.planets) {
-        if (p.id == Planet::NorthNode) {
-            natalNodeSign = p.sign;
-            break;
-        }
-    }
-
-    QString infoText = QString(
-        "Draconic Chart (Bi-Wheel)\n"
-        "Natal: %1\n"
-        "Natal North Node: %2  (rotated to 0° Aries in the draconic wheel)\n\n")
-        .arg(birthDate.toString("yyyy/MM/dd"))
-        .arg(natalNodeSign);
-    appendInterpretationEntry("chart_info", "Draconic Chart", infoText);
 }

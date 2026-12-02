@@ -364,7 +364,24 @@ QJsonObject MistralAPI::buildTransitPayload(const QJsonObject &transitData) cons
     QJsonObject natalObj;
     if (transitData.contains("natalPlanets")) natalObj["planets"] = transitData["natalPlanets"];
     if (transitData.contains("natalAngles"))  natalObj["angles"]  = transitData["natalAngles"];
+    const bool draconic = transitData["transitFrame"].toString() == "draconic";
     QJsonObject combined;
+    combined["description"] = draconic
+        ? QString(
+            "DRACONIC TRANSITS (draconic-to-draconic, experimental technique). Every longitude, sign and aspect "
+            "in this data is expressed in the DRACONIC frame, i.e. measured from the True North Node instead of "
+            "0 Aries. 'natal' = the natal chart rotated so that the natal True North Node is at 0 Aries "
+            "(house numbers are unchanged from the natal chart). 'transits' = the transiting planets of each day "
+            "rotated by that day's transiting True North Node, so the transiting node itself is always at 0 Aries "
+            "and is not listed. Because the true node moves (about -0.053 deg/day on average, with oscillation "
+            "of up to about 1.5 deg), draconic transiting planets move slightly faster than tropical ones and "
+            "exact dates differ from ordinary transits. (R) marks reflect ordinary tropical retrograde motion. "
+            "These are NOT ordinary tropical transits to the natal chart.")
+        : QString(
+            "TROPICAL TRANSITS to the natal chart. Transiting planets are positioned in the ordinary tropical "
+            "zodiac and aspect the natal chart's planets. 'natal' = the natal chart. 'transits' = aspects "
+            "grouped by transiting planet with orb per date.");
+    combined["transitFrame"] = draconic ? "draconic" : "tropical";
     combined["transits"] = buildGroupedTransitJson(transitData["rawTransitData"].toString());
     combined["natal"]    = natalObj;
     return combined;
@@ -372,7 +389,9 @@ QJsonObject MistralAPI::buildTransitPayload(const QJsonObject &transitData) cons
 
 QJsonObject MistralAPI::createTransitPrompt(const QJsonObject &transitData) {
     // System prompt from resource file (Transits.md → Default.md fallback)
-    QString systemContent = loadSystemPromptFromResource(AsteriaGlobals::lastGeneratedChartType)
+    const bool draconicFrame = transitData["transitFrame"].toString() == "draconic";
+    QString systemContent = loadSystemPromptFromResource(
+            draconicFrame ? QString("Draconic Transits") : AsteriaGlobals::lastGeneratedChartType)
         + QString("\n\nIMPORTANT: Format the output in Markdown or plain text in %1. "
                   "Do NOT output JSON, XML, YAML, or any other structured data formats.")
               .arg(m_language);
@@ -397,11 +416,12 @@ QJsonObject MistralAPI::createTransitPrompt(const QJsonObject &transitData) {
                             .toString("yyyy-MM-dd");
 
     // User message: short prefix + compact JSON payload
+    const QString kind = draconicFrame ? "DRACONIC transit" : "transit";
     QString userText = m_language != "English"
-        ? QString("Prepare transit interpretation in %1 based on the following natal and transit data "
-                  "for period %2 to %3: ").arg(m_language, startDate, endDate)
-        : QString("Prepare transit interpretation based on the following natal and transit data "
-                  "for period %1 to %2: ").arg(startDate, endDate);
+        ? QString("Prepare %4 interpretation in %1 based on the following natal and transit data "
+                  "for period %2 to %3: ").arg(m_language, startDate, endDate, kind)
+        : QString("Prepare %3 interpretation based on the following natal and transit data "
+                  "for period %1 to %2: ").arg(startDate, endDate, kind);
     userText += compactJson;
 
     QJsonObject userMessage;
